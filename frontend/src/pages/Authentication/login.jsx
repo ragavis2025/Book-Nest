@@ -3,6 +3,7 @@ import {useForm} from "react-hook-form";
 import {loginSchema} from "../../components/FormSchema/loginSchema";
 import {zodResolver} from "@hookform/resolvers/zod";
 import API from "../../components/api";
+import { jwtDecode } from "jwt-decode";
 
 function Login(){
     const navigate = useNavigate();
@@ -13,14 +14,20 @@ function Login(){
     const onSubmit1 = async (data) => {
     try {
         const response = await API.post("/api/users/login", data);
-
         console.log(response.data);
+        
+        localStorage.setItem("token", response.data.token);
 
-        alert("Login successful!");
+        const decode = jwtDecode(response.data.token);
+        console.log(decode);
 
-        navigate("/student/dashboard", {
-            state: response.data.user
-        });
+        if (decode.role === "librarian") {
+            alert("Login successful");
+            navigate("/librarian/dashboard", { state: response.data.user });
+        } else {
+            alert("Login successful");
+            navigate("/student/dashboard", { state: response.data.user });
+        }
 
     } catch (error) {
         console.log(error.response?.data);

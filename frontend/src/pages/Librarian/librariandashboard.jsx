@@ -7,7 +7,11 @@ function LibrarianDashboard() {
     useEffect(()=>{
         const getUsers = async () => {
         try {
-            const response = await API.get("/api/users/getUsers");
+            const response = await API.get("/api/users/getUsers", {
+                headers: {
+                Authorization: `Bearer ${localStorage.getItem("token")}`
+                }
+            });
             console.log(response.data);
             setStudents(response.data.data);
         } catch (error) {

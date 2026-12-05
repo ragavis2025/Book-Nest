@@ -3,6 +3,7 @@ import {useForm} from "react-hook-form";
 import {loginSchema} from "../../components/FormSchema/loginSchema";
 import {zodResolver} from "@hookform/resolvers/zod";
 import API from "../../components/api";
+import { jwtDecode } from "jwt-decode";
 function LibrarianLogin(){
     const navigate = useNavigate();
     const {register,handleSubmit,formState:{errors}}=useForm({
@@ -15,13 +16,17 @@ function LibrarianLogin(){
 
         console.log(response.data);
 
-        alert("Login successful!");
+         localStorage.setItem("token", response.data.token);
 
-        navigate("/librarian/dashboard", {
-            state: response.data.user
-        });
+        const decode = jwtDecode(response.data.token);
+        console.log(decode);
 
-    } catch (error) {
+        if (decode.role === "librarian") {
+            alert("Login successful");
+            navigate("/librarian/dashboard", { state: response.data.user });
+
+    }
+  } catch (error) {
         console.log(error.response?.data);
     }
 };
