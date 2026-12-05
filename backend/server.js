@@ -8,7 +8,8 @@ connectDB()
 const app = express()
 app.use(cors())
 app.use(express.json())
-
+const userRoutes = require("./routes/userRoutes");
+app.use("/api/users", userRoutes);
 app.listen(5002,()=>{
     console.log("Server is running on port 5002")
     console.log("success")

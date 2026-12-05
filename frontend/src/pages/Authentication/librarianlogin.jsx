@@ -1,32 +1,51 @@
-import { useState } from "react";
-
+import { useNavigate, Link } from "react-router-dom";
+import {useForm} from "react-hook-form";
+import {loginSchema} from "../../components/FormSchema/loginSchema";
+import {zodResolver} from "@hookform/resolvers/zod";
+import API from "../../components/api";
 function LibrarianLogin(){
-    const [formData,setFormData]=useState({
-        email:"",
-        password:""
+    const navigate = useNavigate();
+    const {register,handleSubmit,formState:{errors}}=useForm({
+        resolver: zodResolver(loginSchema)
     })
-    function handleChange(e){
-        setFormData({
-            ...formData,
-            [e.target.name]:e.target.value
-        })
+
+    const onSubmit1 = async (data) => {
+    try {
+        const response = await API.post("/api/users/login", data);
+
+        console.log(response.data);
+
+        alert("Login successful!");
+
+        navigate("/librarian/dashboard", {
+            state: response.data.user
+        });
+
+    } catch (error) {
+        console.log(error.response?.data);
     }
-    function handleSubmit(e){
-        e.preventDefault();
-        console.log(formData);
-    }
+};
+
     return(
-        <div>
-            <form onSubmit={handleSubmit}>
-                <label htmlFor="email">Email: </label>
-                <input type="email" id="email" name="email" required placeholder="Enter your email" onChnage={handleChange}/><br/>
-                <label htmlFor="password">Passsword: </label>
-                <input type="password" id="password" name="password" required placeholder="Enter your password" onChnage={handleChange}/><br/>
-                <button type="submit">Login</button>
+        <div className="min-h-screen bg-slate-100 flex justify-center items-center p-4">
+            <form onSubmit={handleSubmit(onSubmit1)} className="bg-white w-full max-w-md p-8 rounded-2xl shadow-lg">
+                <h1 className="text-3xl font-bold text-teal-700 text-center mb-2">BookNest Librarian Login</h1>
+                <h2 className="text-xl text-slate-600 text-center mb-4">Login to Your Account</h2>
+                <hr className="border-t-2 border-teal-600 mb-6"/>
+
+                <label htmlFor="email" className="block font-semibold text-slate-700 mb-2">Email:</label>
+                <input type="email" id="email" placeholder="Enter your email" {...register("email")} className="w-full border p-2 rounded mb-1"/>
+                <p className="text-red-500 text-sm">{errors.email?.message}</p>
+
+                <label htmlFor="password" className="block font-semibold text-slate-700 mb-2">Password:</label>
+                <input type="password" id="password" placeholder="Enter your password" {...register("password")} className="w-full border p-2 rounded mb-1"/>
+                <p className="text-red-500 text-sm">{errors.password?.message}</p>
+
+                <button type="submit" className="w-full bg-teal-700 text-white p-2 rounded mt-4 hover:bg-teal-800">Login</button>
+
+                <p className="text-center mt-4 text-sm">Student Account?<Link to="/login" className="text-teal-700 font-semibold ml-1">Student Login</Link></p>
             </form>
-
         </div>
-
     )
 }
 
