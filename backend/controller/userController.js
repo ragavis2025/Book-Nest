@@ -1,5 +1,5 @@
-
 const User = require("../models/user");
+const bcrypt = require("bcrypt");
 
 const registerUser = async (req, res) => {
     try {
@@ -15,11 +15,11 @@ const registerUser = async (req, res) => {
                 message: "User already exists!"
             });
         }
-
+        const hashedPassword = await bcrypt.hash(password, 10);
         const data = new User({
             name,
             email,
-            password,
+            password : hashedPassword,
             phone
         });
 
@@ -70,7 +70,9 @@ const loginUser = async (req, res) => {
             });
         }
 
-        if (user.password !== password) {
+        const validPassword = await bcrypt.compare(password, user.password);
+
+        if (!validPassword) {
             return res.status(400).json({
                 success: false,
                 message: "Password is wrong"
@@ -97,5 +99,22 @@ const loginUser = async (req, res) => {
         });
     }
 };
+const getUsers = async (req, res) => {
+    try {
+        const users = await User.find({ role: "student" }).select("-password");
 
-module.exports = { registerUser , loginUser };
+        res.status(200).json({
+            success: true,
+            message: "Student details fetched successfully",
+            data: users
+        });
+
+    } catch (error) {
+        res.status(500).json({
+            success: false,
+            message: "Internal server error",
+            data: error.message
+        });
+    }
+};
+module.exports = { registerUser , loginUser , getUsers};
