@@ -28,7 +28,7 @@ function Feedback() {
                 <br />
 
                 <label>Comments:</label>
-                <textarea placeholder="Enter your feedback" {...register("comments")}></textarea>
+                <input type="text" placeholder="Enter your feedback" {...register("comments")}/>
                 <p>{errors.comments?.message}</p>
                 <br />
 

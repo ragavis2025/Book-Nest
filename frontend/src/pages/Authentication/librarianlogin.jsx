@@ -12,7 +12,7 @@ function LibrarianLogin(){
 
     const onSubmit1 = async (data) => {
     try {
-        const response = await API.post("/api/users/login", data);
+        const response = await API.post("/api/auth/login", data);
 
         console.log(response.data);
 
